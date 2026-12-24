@@ -11,20 +11,81 @@ not committed to this repository.
 
 <table>
   <tr>
-    <td align="center"><img src="screenshots/today.png" width="210" alt="Today tab" /><br /><sub><b>Today</b></sub></td>
-    <td align="center"><img src="screenshots/health-light.png" width="210" alt="Health tab, light" /><br /><sub><b>Health — light</b></sub></td>
-    <td align="center"><img src="screenshots/health-dark.png" width="210" alt="Health tab, dark" /><br /><sub><b>Health — dark</b></sub></td>
-    <td align="center"><img src="screenshots/picker.png" width="210" alt="Choose apps picker" /><br /><sub><b>Choose apps</b></sub></td>
+    <td align="center"><img src="screenshots/today.png" width="220" alt="Today tab" /><br /><sub><b>Today</b></sub></td>
+    <td align="center"><img src="screenshots/health.png" width="220" alt="Health tab" /><br /><sub><b>Health</b></sub></td>
+    <td align="center"><img src="screenshots/apps.png" width="220" alt="Apps tab" /><br /><sub><b>Apps</b></sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="screenshots/heatmap-light.png" width="210" alt="Heatmap, light" /><br /><sub><b>Heatmap — light</b></sub></td>
-    <td align="center"><img src="screenshots/heatmap-dark.png" width="210" alt="Heatmap, dark" /><br /><sub><b>Heatmap — dark</b></sub></td>
-    <td align="center"><img src="screenshots/access-off.png" width="210" alt="Usage access off" /><br /><sub><b>Usage access off</b></sub></td>
-    <td></td>
+    <td align="center"><img src="screenshots/monthly-overview.png" width="220" alt="Daily activity monthly overview" /><br /><sub><b>Daily activity — monthly overview</b></sub></td>
+    <td align="center"><img src="screenshots/modes-nfc.png" width="220" alt="Modes tab with NFC tag writing" /><br /><sub><b>Modes &amp; NFC</b></sub></td>
+    <td align="center"><img src="screenshots/settings.png" width="220" alt="Settings tab" /><br /><sub><b>Settings</b></sub></td>
   </tr>
 </table>
 
-These screenshots show an earlier Standard phone build.
+## Build and run
+
+### Prerequisites
+
+- JDK 17
+- Android SDK with **platform 37**, **build-tools 36.0.0** and **platform-tools**
+- A phone on Android 9 (API 28) or newer, and a Wear OS watch on API 30 or newer
+
+The repository ships the Gradle wrapper (9.3.1, Android Gradle Plugin 9.1.1), so
+you do not need a separate Gradle install. The first build downloads
+dependencies from Google Maven and Maven Central.
+
+### Build from the command line
+
+```sh
+git clone https://github.com/Udeshyakumar1234/TrackMyAct.git
+cd TrackMyAct
+
+# Point Gradle at your Android SDK. Either export ANDROID_HOME...
+export ANDROID_HOME="$HOME/Android/Sdk"
+# ...or create an untracked local.properties with: sdk.dir=/path/to/Android/Sdk
+export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/build-tools/36.0.0:$PATH"
+
+# Optional: verify the bundled help text
+python3 tools/sync_help.py --check
+
+# Build the phone and watch debug apps and run the JVM unit tests
+./gradlew --max-workers=2 :app:testDebugUnitTest :app:assembleDebug :wear:assembleDebug
+```
+
+Build outputs:
+
+| Artifact | Path |
+|---|---|
+| Phone APK | `app/build/outputs/apk/debug/app-debug.apk` |
+| Watch APK | `wear/build/outputs/apk/debug/wear-debug.apk` |
+| Test report | `app/build/reports/tests/testDebugUnitTest/index.html` |
+
+You can also open the project folder in Android Studio and run the `app` and
+`wear` configurations on connected devices.
+
+### Install on devices
+
+Enable USB debugging on the phone. For the watch, enable Wireless debugging in
+Developer options. Then:
+
+```sh
+adb devices -l
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+adb -s WATCH_SERIAL install -r wear/build/outputs/apk/debug/wear-debug.apk
+```
+
+Never install the watch APK on the phone or the phone APK on the watch — both
+use the application ID `com.example.habit`.
+
+### Signing
+
+Both debug builds use the default Android debug keystore unless a
+`.local-debug.keystore` file exists in the project root (it is ignored by git).
+The phone and watch apps must be signed with the same certificate to talk to
+each other. Self-built APKs will not install as an update over the release APKs,
+which are signed with the maintainer's private key — uninstall the release
+build first, or build with the same keystore. The full owner guide, data model
+and verification matrix are in [Complete_Details.md](Complete_Details.md).
 
 ## Standard 1.1.0 · Phone
 

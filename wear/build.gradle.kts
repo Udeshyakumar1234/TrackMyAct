@@ -12,7 +12,8 @@ android {
         versionCode = 12
         versionName = "1.0.0"
     }
-    signingConfigs.getByName("debug").storeFile = rootProject.file(".local-debug.keystore")
+    val localKey = rootProject.file(".local-debug.keystore")
+    if (localKey.exists()) signingConfigs.getByName("debug").storeFile = localKey
     buildFeatures { compose = true }
 }
 dependencies {
